@@ -47,6 +47,27 @@ Opened as a plain file in a browser, MARVIS saves to that browser's local storag
 - **In Claude:** create an artifact from `index.html`, or open a shared MARVIS link. Each person who opens it sets up their own profile, and their lists and journal stay private to them.
 - **In a browser:** open `index.html` directly to see the interface and try the list and journal with local storage.
 
+### Put it on your phone like an app
+
+MARVIS has no app store listing. You add its link to your Home Screen, and it opens full-screen with its own icon.
+
+**iPhone (Safari)**
+
+1. Copy your MARVIS link (it starts with `https://claude.ai/artifact/`). Paste it into Safari's address bar. Tapping the link directly may open the Claude app instead, and the Claude app can't add it to your Home Screen.
+2. Tap the Share button, then **Add to Home Screen**. Keep the name MARVIS and tap **Add**.
+3. Open MARVIS from the new icon. It runs full-screen, without Safari's bars. The first time, sign in to Claude inside it: Home Screen apps on iPhone keep their own sign-in, separate from Safari.
+4. Run through setup there. Allow the microphone if you want to talk to it, and allow Gmail and scheduled tasks when the Texts step asks.
+
+**Android (Chrome)**
+
+1. Open your MARVIS link in Chrome and sign in to Claude if asked.
+2. Tap the **⋮** menu, then **Add to Home screen** (on some phones it says **Install app**), and confirm.
+3. Open MARVIS from the new icon.
+
+The icon shows Claude's logo rather than the orb, because the link is a claude.ai page. Your profile, lists and journal live in your Claude account, so the Home Screen app, the Claude app and a computer all show the same MARVIS.
+
+Friends need the link shared with them first. Each person who opens it gets their own private setup.
+
 ## Texts when the app is closed
 
 The page itself can't send anything while it's closed, so the texts come from a scheduled task in each person's own Claude account, created in the Texts step. Its instructions are built in the page (`plannerPrompt` in `index.html`) with your times, time zone and address filled in. Your phone number stays in your private profile and your own scheduled task; it is never part of the app's code.
