@@ -376,6 +376,8 @@ a.link{text-decoration:none;display:inline-flex;align-items:center}
         <span class="muted" style="font-size:13.5px">Morning, afternoon and night. A list is built the first time you open the app after each time.</span>
       </div>
     </div>
+    <div class="sec"><h2>On your phone</h2></div>
+    <div class="card"><p style="margin:0">Open <span class="ainame">MARVIS</span> like an app: add it to your Home Screen and it opens full-screen with one tap.</p><div class="txrow"><button class="btn sm" id="homeHow" type="button">Show me how</button></div></div>
     <div class="sec"><h2>Texts</h2></div>
     <div class="card"><p id="txLine" style="margin:0"></p><div class="txrow"><button class="btn sm" id="txSet" type="button">Set up texts</button><button class="link" id="txOffBtn" type="button" hidden>Turn off</button></div></div>
     <div class="sec"><h2>Data</h2></div>
@@ -979,6 +981,7 @@ const STEPS=[
   {id:"nights",title:()=>"Your nights",sub:"Optional. Tell me your night routine and I'll build it into your night list.",fields:[{k:"nightRoutine",label:"Night routine",type:"area",ph:"e.g. Shower, lay out clothes, read 20 minutes, phone away by 11"},{k:"wake",label:"Usual wake-up",type:"time",def:"07:00"},{k:"bed",label:"Usual bedtime",type:"time",def:"23:00"}]},
   {id:"texts",title:()=>"Where should I reach you?",sub:"Three times a day I'll send you your list, even when this app is closed. It goes out from a Gmail account you connect through Claude.",custom:"texts"},
   {id:"style",title:()=>"Make it yours",sub:"You can change all of this later in Settings.",custom:"style"},
+  {id:"home",when:()=>!P().onboardedAt&&onPhone()&&!standalone(),title:()=>"Put me on your Home Screen",sub:"Then I open like an app, full-screen, with one tap.",custom:"home"},
 ];
 const obSteps=()=>S.ob.only?STEPS.filter(s=>s.id===S.ob.only):STEPS.filter(s=>!s.when||s.when(S.ob.a));
 function fieldHTML(f){
@@ -1000,6 +1003,7 @@ function renderOb(focus){
         :`<div class="row3">${fieldHTML({k:"ft",label:"Feet",type:"number"})}${fieldHTML({k:"inch",label:"Inches",type:"number"})}${fieldHTML({k:"lb",label:"Pounds",type:"number"})}</div>`)+
       `<div id="bmiBox">${bmiHTML(bmiOf(bodyFromAnswers(a).cm,bodyFromAnswers(a).kg))}</div>`; }
   if(st.custom==="texts") body+=textsHTML();
+  if(st.custom==="home") body+=homeHTML();
   if(st.custom==="health") body+=`<div class="card plan" id="planBox">${planHTML(a.healthPlan)}</div><button class="link" type="button" id="planAgain">Write it again</button>`;
   if(st.custom==="style") body+=fieldHTML({k:"aiName",label:"Assistant name",type:"text",def:"MARVIS"})+
     `<div class="f"><span>Color</span><button class="colorbtn" type="button" data-color="1"><i></i>Change color</button></div>`+
@@ -1035,6 +1039,7 @@ $("#obBody").addEventListener("input",(e)=>{ const tk=e.target.dataset.tx; if(tk
 $("#obBody").addEventListener("click",(e)=>{
   const b=e.target.closest("button"); if(!b) return; const a=S.ob.a;
   if(b.dataset.txk){ txState()[b.dataset.txk]=b.dataset.txv; txSave(); renderOb(); return; }
+  if(b.dataset.home==="copy"){ copyHomeLink(); return; }
   if(b.dataset.txa){ ({connect:txConnect,test:txTest,sched:txSchedule,off:txOff,copy:txCopy})[b.dataset.txa]?.(); return; }
   if(b.dataset.k){ a[b.dataset.k]=b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); if(b.dataset.k==="diet"||b.dataset.k==="exercise") delete a.healthPlan; }
   else if(b.dataset.units){ a.units=b.dataset.units; renderOb(); }
@@ -1057,7 +1062,7 @@ $("#obNext").addEventListener("click",()=>{
   finishOb();
 });
 async function finishOb(){
-  if(S.ob.only){ const t=JSON.parse(JSON.stringify(txState())); $("#obNext").disabled=true; await saveProfile({...P(),texts:t,updatedAt:iso()}); LS.del("ob"); S.ob={i:0,a:{}}; $("#ob").hidden=true; renderAll(); return; }
+  if(S.ob.only){ if(S.ob.only==="texts"){ const t=JSON.parse(JSON.stringify(txState())); $("#obNext").disabled=true; await saveProfile({...P(),texts:t,updatedAt:iso()}); } LS.del("ob"); S.ob={i:0,a:{}}; $("#ob").hidden=true; applyLook(); renderAll(); return; }
   const a={...S.ob.a}, {cm,kg}=bodyFromAnswers(a), first=!P().onboardedAt;
   if(!bmiNeedsPlan(a)) delete a.healthPlan;
   const p={...P(),...a,aiName:(a.aiName||"MARVIS").trim().slice(0,24)||"MARVIS",skin:a.skin||"midnight",voice:a.voice||"",push:a.push||"Firm",rate:P().rate||1,
@@ -1282,8 +1287,33 @@ async function txCopy(){
   const t=txState(), to=txAddr(t), tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"America/New_York";
   if(!to){ setTx("sched","bad","Fill in step 2 first."); return; }
   const text=plannerPrompt(to,t.to==="email",tz);
-  try{ await navigator.clipboard.writeText(text); toast("Copied. Paste it into a new scheduled task."); }
-  catch(e){ const ta=document.createElement("textarea"); ta.value=text; ta.setAttribute("readonly",""); ta.style.cssText="position:fixed;opacity:0;top:0"; document.body.append(ta); ta.select(); const ok=document.execCommand("copy"); ta.remove(); toast(ok?"Copied. Paste it into a new scheduled task.":"Couldn't copy here. Try in the Claude app."); }
+  toast(await copyText(text)?"Copied. Paste it into a new scheduled task.":"Couldn't copy here. Try in the Claude app.");
+}
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }
+  catch(e){ const ta=document.createElement("textarea"); ta.value=text; ta.setAttribute("readonly",""); ta.style.cssText="position:fixed;opacity:0;top:0"; document.body.append(ta); ta.select(); let ok=false; try{ ok=document.execCommand("copy"); }catch(x){} ta.remove(); return ok; }
+}
+async function copyHomeLink(){
+  const os=phoneOS();
+  if(await copyText(APP_LINK)){ toast(os==="ios"?"Link copied. Now paste it into Safari.":os==="android"?"Link copied. Now paste it into Chrome.":"Link copied."); return; }
+  const i=$("#obBody [data-homelink]"); if(i){ i.focus(); i.setSelectionRange(0,i.value.length); }
+  toast("Couldn't copy automatically. Press and hold the link to copy it.");
+}
+/* ---------- home screen tip ---------- */
+const phoneOS=()=>{ const u=navigator.userAgent||""; if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)) return "ios"; if(/Android/i.test(u)) return "android"; return "other"; };
+const onPhone=()=>phoneOS()!=="other"||(matchMedia("(pointer: coarse)").matches&&Math.min(screen.width,screen.height)<820);
+const standalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches;
+function homeHTML(){
+  const os=phoneOS(), copy=`<div class="txrow"><input class="inp" readonly data-homelink aria-label="Your link" value="${esc(APP_LINK)}" style="flex:1;min-width:0;min-height:40px;padding:8px 10px;font-size:13px"><button class="btn sm" type="button" data-home="copy">Copy</button></div>`;
+  const ios=[`Copy my link, then paste it into Safari's address bar. Opening it from the Claude app won't work for this.${copy}`,
+    "Tap the Share button, then <b>Add to Home Screen</b>, then <b>Add</b>.",
+    "Open me from the new icon and sign in to Claude once. The Home Screen version keeps its own sign-in, separate from Safari."];
+  const android=[`Copy my link, then open it in Chrome and sign in to Claude if it asks.${copy}`,
+    "Tap the <b>⋮</b> menu, then <b>Add to Home screen</b>. On some phones it says <b>Install app</b>.",
+    "Open me from the new icon."];
+  const block=(title,steps)=>`<div class="txb"><b class="txn" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></b><div><h3>${title}</h3><ol class="txol">${steps.map(x=>`<li>${x}</li>`).join("")}</ol></div></div>`;
+  const parts=os==="ios"?[block("iPhone",ios)]:os==="android"?[block("Android",android)]:[block("iPhone",ios),block("Android",android)];
+  return `<div class="tx">${parts.join("")}<p class="txhelp" style="text-align:center">Already opened me from your Home Screen? You're set. Everything you save shows up the same in the Claude app and on a computer.</p></div>`;
 }
 function textsHTML(){
   const t=txState(), st=(k)=>TX[k]?`<p class="txs" data-s="${k}" data-c="${TX[k].c}" role="status">${esc(TX[k].msg)}</p>`:`<p class="txs" data-s="${k}" role="status"></p>`;
@@ -1348,6 +1378,7 @@ $("#v-you").addEventListener("click",(e)=>{
   else if(b.dataset.push) p.push=b.dataset.push;
   else if(b.id==="editAns"){ openOb(0); return; }
   else if(b.id==="txSet"){ openOb(0,"texts"); return; }
+  else if(b.id==="homeHow"){ openOb(0,"home"); return; }
   else if(b.id==="txOffBtn"){ for(const k in TX) delete TX[k]; S.ob={i:0,only:"texts",a:JSON.parse(JSON.stringify(P()))}; txOff(); return; }
   else if(b.id==="rebuild"){ location.hash="#today"; compile(dueSlot()||"morning",{force:true,speak:true}); return; }
   else if(b.id==="wipe"){ if(b.dataset.arm!=="1"){ b.dataset.arm="1"; b.textContent="Tap again to erase your answers and lists"; setTimeout(()=>{ b.dataset.arm=""; b.textContent="Erase everything"; },5000); return; } wipe(); return; }

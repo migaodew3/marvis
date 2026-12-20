@@ -68,6 +68,8 @@ The icon shows Claude's logo rather than the orb, because the link is a claude.a
 
 Friends need the link shared with them first. Each person who opens it gets their own private setup.
 
+The app shows these steps too: as the last setup step when you set it up on a phone, and any time under Settings, On your phone.
+
 ## Texts when the app is closed
 
 The page itself can't send anything while it's closed, so the texts come from a scheduled task in each person's own Claude account, created in the Texts step. Its instructions are built in the page (`plannerPrompt` in `index.html`) with your times, time zone and address filled in. Your phone number stays in your private profile and your own scheduled task; it is never part of the app's code.
