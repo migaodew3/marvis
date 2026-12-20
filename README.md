@@ -17,7 +17,13 @@ A personal to-do list and voice journal built around a glowing orb. The whole ap
 - Talk or type. MARVIS answers out loud, and anything you say you need to do goes on your list.
 - Tap the date, or tap Journal again, to pick any day from a calendar. That day's page shows the to-do list, what didn't get done, and a short summary of what you told it.
 
-**Settings** sit behind the spinning cog in the top right: the assistant's name, a color wheel that recolors the whole app, dark or light mode, voice, speaking speed, how hard it pushes you (Gentle, Firm or Drill sergeant), and your list times. You can also rebuild today's list or erase everything.
+**Settings** sit behind the spinning cog in the top right: the assistant's name, a color wheel that recolors the whole app, dark or light mode, voice, speaking speed, how hard it pushes you (Gentle, Firm or Drill sergeant), and your list times. You can also rebuild today's list or erase everything, and set up or change your texts.
+
+**Texts.** Setup ends with an optional step that sends your list to your phone three times a day, even when the app is closed:
+
+1. **Send from.** Use your main Gmail, or make a new Gmail just for MARVIS and connect that one to Claude instead. The page asks Claude for access to your Gmail. Claude's Gmail connector signs in to one Google account, so a new MARVIS-only account becomes the one Claude uses everywhere.
+2. **Send to.** Your phone, through your carrier's text-by-email address (T-Mobile, Verizon, US Cellular, or one you type in), or any email address. AT&T ended text-by-email in June 2025, and Verizon plans to end it in March 2027, so email is the fallback. Tap **Send a test** to check it.
+3. **Every day.** MARVIS creates a scheduled task in your own Claude account that runs a few minutes before each list time, builds the list, saves it back to the app and sends it. Sent messages are filed under a Gmail label called `marvis`. You can turn it off in Settings or see it in Claude's Scheduled tasks. If the page can't create the task, it gives you the setup to paste into a new scheduled task by hand.
 
 ## How it works
 
@@ -32,6 +38,7 @@ Inside Claude, the page uses the artifact runtime (`window.claude.use`):
 | `sample` | Asking Claude to build lists, reply to journal entries and summarize past days |
 | `tts` | Speaking briefings and replies |
 | `dictation` | Talking instead of typing |
+| `mcp` | With your OK, your Gmail connector (send the test text, file it under `marvis`) and Claude's scheduled tasks (create, update or remove your daily texts task) |
 
 Opened as a plain file in a browser, MARVIS saves to that browser's local storage instead. The Claude-powered parts (building lists, replies, summaries and voice) are off there.
 
@@ -42,7 +49,9 @@ Opened as a plain file in a browser, MARVIS saves to that browser's local storag
 
 ## Texts when the app is closed
 
-The page can't send anything while it's closed. The original copy pairs it with a separate Claude Code cloud scheduled task that runs a few minutes before each list time. The task reads the saved profile and journal, builds the list, saves it back to the app and texts it to a phone through an email-to-text gateway. That task holds a personal phone address, so it isn't in this repo; set up your own if you want texts.
+The page itself can't send anything while it's closed, so the texts come from a scheduled task in each person's own Claude account, created in the Texts step. Its instructions are built in the page (`plannerPrompt` in `index.html`) with your times, time zone and address filled in. Your phone number stays in your private profile and your own scheduled task; it is never part of the app's code.
+
+If you run your own copy, set `APP_LINK` near the top of the texts code in `index.html` to your artifact's link, since the scheduled task reads your lists through it.
 
 ## Files
 
