@@ -51,25 +51,25 @@ Opened as a plain file in a browser, MARVIS saves to that browser's local storag
 
 MARVIS has no app store listing. You give it a Home Screen icon that opens it with one tap.
 
-**iPhone (Shortcuts + the Claude app)**
+**iPhone (Safari)**
 
-The Claude iPhone app opens any `claude.ai/artifact/` link straight to the artifact, full-screen and already signed in. A one-step shortcut turns that into a Home Screen icon.
+Claude gives every artifact page its own app details: the name, an icon, and "open full-screen at this page". Safari's Add to Home Screen picks those up, but only from the artifact page itself. Make the icon anywhere else and it opens that page instead, often an empty MARVIS chat.
 
-1. Install the Claude app and sign in.
-2. Copy your MARVIS link (it starts with `https://claude.ai/artifact/`).
-3. Open the **Shortcuts** app and tap **+**. Add the **Open URLs** action and paste your link where it says URL.
-4. Tap the name at the top, rename it MARVIS, then tap **Add to Home Screen**, then **Add**.
-5. Tap the new icon. MARVIS opens in the Claude app. Run through setup there: allow the microphone if you want to talk to it, and allow Gmail and scheduled tasks when the Texts step asks.
+1. Copy your MARVIS link (it starts with `https://claude.ai/artifact/`).
+2. Open **Safari**, paste the link into the address bar and go. Paste it rather than tapping a link: on an iPhone with the Claude app, a tapped `claude.ai` link opens the Claude app instead of Safari.
+3. Wait until MARVIS shows, and check that the address bar starts with `claude.ai/artifact`. Then press and hold that link in Safari's address bar, tap **Share** in the menu that pops up, then tap **Add to Home Screen**.
+4. Keep **Open as Web App** on, then tap **Add**.
+5. Open MARVIS from the new icon and sign in to Claude there once if it asks. The icon keeps its own sign-in, separate from Safari.
 
-Don't use Safari's own Add to Home Screen. Safari opens Claude's web page, which shows an empty MARVIS chat with the app tucked into a side panel, not the app itself.
+Don't make the icon with the Shortcuts app or from inside the Claude app. Both open MARVIS in the Claude app, which shows artifacts on top of a chat, so closing MARVIS leaves you in that chat.
 
-**Sound on phones:** Claude's phone app starts every visit with sound off and shows its own speaker button at the top of MARVIS. Tap it once to hear the briefing and voice previews. MARVIS tells you when sound is off.
+**Sound on phones:** Claude starts every visit on a phone with sound off and shows its own speaker button at the top of MARVIS. Tap it once to hear the briefing and voice previews. MARVIS tells you when sound is off.
 
 **Android (Chrome)**
 
-1. Open your MARVIS link in Chrome and sign in to Claude if asked.
-2. Tap the **⋮** menu, then **Add to Home screen** (on some phones it says **Install app**), and confirm.
-3. Open MARVIS from the new icon. If you land on an empty MARVIS chat instead, tap the button at the top right to open the app.
+1. Copy your MARVIS link, open **Chrome**, paste it into the address bar and go. Sign in to Claude if asked.
+2. Check that the address bar starts with `claude.ai/artifact`, then tap the **⋮** menu, then **Add to Home screen** (on some phones it says **Install app**), and confirm.
+3. Open MARVIS from the new icon. If it opens a chat instead, the icon was made from the wrong page: remove it and make it again from your link.
 
 The app shows these steps too: as the last setup step when you set it up on a phone, and any time under Settings, On your phone.
 

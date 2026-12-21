@@ -1337,27 +1337,31 @@ async function copyText(text){
 }
 async function copyHomeLink(){
   const os=phoneOS();
-  if(await copyText(APP_LINK)){ toast(os==="ios"?"Link copied. Now open the Shortcuts app.":os==="android"?"Link copied. Now paste it into Chrome.":"Link copied."); return; }
+  if(await copyText(APP_LINK)){ toast(os==="ios"?"Link copied. Now paste it into Safari's address bar.":os==="android"?"Link copied. Now paste it into Chrome's address bar.":"Link copied."); return; }
   const i=$("#obBody [data-homelink]"); if(i){ i.focus(); i.setSelectionRange(0,i.value.length); }
   toast("Couldn't copy automatically. Press and hold the link to copy it.");
 }
 /* ---------- home screen tip ---------- */
 const phoneOS=()=>{ const u=navigator.userAgent||""; if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)) return "ios"; if(/Android/i.test(u)) return "android"; return "other"; };
 const onPhone=()=>phoneOS()!=="other"||(matchMedia("(pointer: coarse)").matches&&Math.min(screen.width,screen.height)<820);
-const standalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches;
+const standalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
 function homeHTML(){
   const os=phoneOS(), copy=`<div class="txrow"><input class="inp" readonly data-homelink aria-label="Your link" value="${esc(APP_LINK)}" style="flex:1;min-width:0;min-height:40px;padding:8px 10px;font-size:13px"><button class="btn sm" type="button" data-home="copy">Copy</button></div>`;
   const ios=[`Copy my link.${copy}`,
-    "Open the <b>Shortcuts</b> app and tap <b>+</b>. Add the <b>Open URLs</b> action, then paste my link where it says URL.",
-    "Tap the name at the top, rename it <b>MARVIS</b>, then tap <b>Add to Home Screen</b>, then <b>Add</b>.",
-    "Tap the new icon. I open full-screen in the Claude app, already signed in."];
-  const android=[`Copy my link, then open it in Chrome and sign in to Claude if it asks.${copy}`,
-    "Tap the <b>⋮</b> menu, then <b>Add to Home screen</b>. On some phones it says <b>Install app</b>.",
-    "Open me from the new icon. If you see an empty MARVIS chat instead of me, tap the button at the top right to open me."];
+    "Open <b>Safari</b>, paste it into the address bar and go. Paste it; don't tap a link to me, because a tapped Claude link opens the Claude app instead.",
+    "Wait until you see me, and check that the address bar starts with <b>claude.ai/artifact</b>. Then press and hold that link in Safari's address bar, tap <b>Share</b> in the menu that pops up, then tap <b>Add to Home Screen</b>.",
+    "Keep <b>Open as Web App</b> on, then tap <b>Add</b>.",
+    "Open me from the new icon. If it asks, sign in to Claude there once."];
+  const android=[`Copy my link.${copy}`,
+    "Open <b>Chrome</b>, paste it into the address bar and go. Sign in to Claude if it asks.",
+    "Check that the address bar starts with <b>claude.ai/artifact</b>. Then tap <b>⋮</b>, then <b>Add to Home screen</b>. On some phones it says <b>Install app</b>.",
+    "Open me from the new icon."];
   const block=(title,steps,note)=>`<div class="txb"><b class="txn" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></b><div><h3>${title}</h3><ol class="txol">${steps.map(x=>`<li>${x}</li>`).join("")}</ol>${note?`<p class="txhelp" style="margin-bottom:0">${note}</p>`:""}</div></div>`;
-  const iosNote="It needs the Claude app, signed in. Skip Safari's Add to Home Screen: Safari opens Claude's chat page instead of me.";
-  const parts=os==="ios"?[block("iPhone",ios,iosNote)]:os==="android"?[block("Android",android)]:[block("iPhone",ios,iosNote),block("Android",android)];
-  return `<div class="tx">${parts.join("")}<p class="txhelp" style="text-align:center">Already have my icon? You're set. Everything you save shows up the same on your phone and on a computer.</p></div>`;
+  const iosNote="Made an icon with the Shortcuts app? Delete it. It opens me inside the Claude app, which leaves you in a chat once you close me.";
+  const androidNote="If the icon opens a chat instead of me, it was made from the wrong page. Remove it and make it again from my link.";
+  const parts=os==="ios"?[block("iPhone",ios,iosNote)]:os==="android"?[block("Android",android,androidNote)]:[block("iPhone",ios,iosNote),block("Android",android,androidNote)];
+  const top=standalone()?`<p class="txhelp" style="text-align:center;margin-top:0"><b>You opened me from your Home Screen icon, so you're set.</b> These steps are for another phone.</p>`:"";
+  return `<div class="tx">${top}${parts.join("")}<p class="txhelp" style="text-align:center">Everything you save shows up the same on your phone and on a computer.</p></div>`;
 }
 function textsHTML(){
   const t=txState(), st=(k)=>TX[k]?`<p class="txs" data-s="${k}" data-c="${TX[k].c}" role="status">${esc(TX[k].msg)}</p>`:`<p class="txs" data-s="${k}" role="status"></p>`;
