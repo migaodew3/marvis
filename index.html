@@ -32,7 +32,9 @@ html[data-skin=graphite]{--bg:#0b0c0f;--bg2:#1a1d25;--card:rgba(200,210,255,.06)
 html[data-skin=ember]{--bg:#160806;--bg2:#36130c;--card:rgba(255,160,130,.07);--card2:rgba(255,160,130,.13);--line:rgba(255,160,130,.17);--ink:#fff0ea;--dim:#d0a597;--acc:#ff7a52;--acc2:#ffd9c7;--deep:#7a2410;--on:#1c0906}
 html[data-skin=daylight]{color-scheme:light;--bg:#eef3ff;--bg2:#d5e2ff;--card:rgba(10,35,110,.05);--card2:rgba(10,35,110,.1);--line:rgba(10,35,110,.14);--ink:#0a1433;--dim:#4b5a86;--acc:#2163ff;--acc2:#8fdcff;--deep:#0b2d92;--on:#fff;--bad:#c0303a;--good:#0b8a63}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{height:100%;overflow:hidden}
+/* The page never scrolls. Content scrolls inside #scroller, so the bottom bar can't move, even inside claude.ai's frame on iPhone. */
+.scroller{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Exo 2',system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 55% at 50% -8%,var(--bg2),transparent 70%),var(--bg);pointer-events:none}
 h1,h2,h3{font-family:Oxanium,'Exo 2',sans-serif;margin:0;line-height:1.08;letter-spacing:-.02em}
@@ -189,9 +191,7 @@ ul.tasks{list-style:none;margin:0;padding:0}
 .tabs a{min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:17px;text-decoration:none;color:var(--dim);font:600 14.5px Oxanium,sans-serif;letter-spacing:.02em;transition:background .25s,color .25s}
 .tabs a[aria-current=page]{color:var(--ink);background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 28%,transparent),color-mix(in srgb,var(--acc) 8%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc2) 30%,transparent),0 0 20px -8px var(--acc)}
 .tabs svg{width:18px;height:18px}
-body.kb .tabs{display:none}
-body[data-v=you] .dock{display:none}
-body[data-v=today] .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+body[data-v=today] .wrap,body[data-v=you] .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 
 /* forms */
 .inp,.f input,.f textarea,.f select{width:100%;min-height:48px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:16px;outline:0}
@@ -349,7 +349,7 @@ a.link{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 </head>
 <body>
-<main class="wrap">
+<div class="scroller" id="scroller"><main class="wrap">
   <!-- TODAY -->
   <section id="v-today">
     <header class="top">
@@ -416,7 +416,7 @@ a.link{text-decoration:none;display:inline-flex;align-items:center}
       <p class="muted" id="storeNote" style="margin:0;font-size:13.5px"></p>
     </div>
   </section>
-</main>
+</main></div>
 
 <div class="dock" id="dock">
   <div>
@@ -679,7 +679,8 @@ async function talk(text){
   }finally{ S.busy=false; S.pend=null; renderJournal(); if(S.orb==="thinking") setOrb("idle"); }
 }
 function pendText(t){ if(!S.pend) return; S.pend.reply=t; const el=$("#pendReply"); if(el){ el.textContent=t; el.classList.remove("typing"); } }
-const scrollEnd=()=>requestAnimationFrame(()=>window.scrollTo({top:document.body.scrollHeight,behavior:RMQ.matches?"auto":"smooth"}));
+const SC=()=>document.getElementById("scroller");
+const scrollEnd=()=>requestAnimationFrame(()=>SC().scrollTo({top:SC().scrollHeight,behavior:RMQ.matches?"auto":"smooth"}));
 function queueTask(task,why){
   if(!S.day||S.day.date!==dkey()) S.day=newDay(dkey());
   const open=S.day.tasks.filter(t=>!t.done).length;
@@ -965,10 +966,10 @@ $("#bookFx").addEventListener("click",finishBook);
 function turnTo(k){
   if(!k||k===S.jday) return;
   const pg=$("#jpage"), fwd=k>S.jday;
-  if(RMQ.matches){ S.jday=k; renderJournal(); window.scrollTo(0,0); return; }
+  if(RMQ.matches){ S.jday=k; renderJournal(); SC().scrollTo(0,0); return; }
   pg.classList.remove("tout","tin","tback");
-  if(fwd){ pg.classList.add("tout"); setTimeout(()=>{ S.jday=k; renderJournal(); window.scrollTo(0,0); pg.classList.remove("tout"); pg.classList.add("tin"); setTimeout(()=>pg.classList.remove("tin"),400); },300); }
-  else { S.jday=k; renderJournal(); window.scrollTo(0,0); pg.classList.add("tback"); setTimeout(()=>pg.classList.remove("tback"),520); }
+  if(fwd){ pg.classList.add("tout"); setTimeout(()=>{ S.jday=k; renderJournal(); SC().scrollTo(0,0); pg.classList.remove("tout"); pg.classList.add("tin"); setTimeout(()=>pg.classList.remove("tin"),400); },300); }
+  else { S.jday=k; renderJournal(); SC().scrollTo(0,0); pg.classList.add("tback"); setTimeout(()=>pg.classList.remove("tback"),520); }
 }
 /* picking a day */
 function openCal(){ const k=S.jday||dkey(), dt=keyDate(k); S.calM=new Date(dt.getFullYear(),dt.getMonth(),1); $("#calSheet").hidden=false; drawCal(); loadListDays(); setTimeout(()=>$('#cal button[aria-pressed="true"]')?.focus(),60); }
@@ -1102,7 +1103,7 @@ $("#obNext").addEventListener("click",()=>{
   if(st.id==="age"&&(+a.age<10||+a.age>100)){ $("#obErr").textContent="Enter an age between 10 and 100."; return; }
   if(st.custom==="body"){ const {cm,kg}=bodyFromAnswers(a); if(!(cm>90&&cm<250&&kg>25&&kg<350)){ $("#obErr").textContent="Enter a real height and weight to keep going."; return; } }
   if(st.custom==="health"&&!a.healthPlan){ $("#obErr").textContent="One second, still writing this."; return; }
-  if(S.ob.i<steps.length-1){ S.ob.i++; renderOb(true); window.scrollTo(0,0); $("#ob").scrollTo(0,0); return; }
+  if(S.ob.i<steps.length-1){ S.ob.i++; renderOb(true); SC().scrollTo(0,0); $("#ob").scrollTo(0,0); return; }
   finishOb();
 });
 async function finishOb(){
@@ -1653,9 +1654,9 @@ function route(){
   $("#sayForm").hidden=S.view!=="journal"; $("#kindLine").hidden=S.view!=="journal";
   closeCal();
   if(S.view==="journal"){
-    if((prev!=="journal"&&prev!=="you")||!S.jday){ S.jday=dkey(); renderJournal(); window.scrollTo(0,0); openBook(); }
+    if((prev!=="journal"&&prev!=="you")||!S.jday){ S.jday=dkey(); renderJournal(); SC().scrollTo(0,0); openBook(); }
     else renderJournal();
-  } else { finishBook(); window.scrollTo(0,0); }
+  } else { finishBook(); SC().scrollTo(0,0); }
   if(S.view==="you") renderYou();
   placeSound();
 }
