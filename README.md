@@ -49,26 +49,33 @@ Opened as a plain file in a browser, MARVIS saves to that browser's local storag
 
 ### Put it on your phone like an app
 
-MARVIS has no app store listing. You add its link to your Home Screen, and it opens full-screen with its own icon.
+MARVIS has no app store listing. You give it a Home Screen icon that opens it with one tap.
 
-**iPhone (Safari)**
+**iPhone (Shortcuts + the Claude app)**
 
-1. Copy your MARVIS link (it starts with `https://claude.ai/artifact/`). Paste it into Safari's address bar. Tapping the link directly may open the Claude app instead, and the Claude app can't add it to your Home Screen.
-2. Tap the Share button, then **Add to Home Screen**. Keep the name MARVIS and tap **Add**.
-3. Open MARVIS from the new icon. It runs full-screen, without Safari's bars. The first time, sign in to Claude inside it: Home Screen apps on iPhone keep their own sign-in, separate from Safari.
-4. Run through setup there. Allow the microphone if you want to talk to it, and allow Gmail and scheduled tasks when the Texts step asks.
+The Claude iPhone app opens any `claude.ai/artifact/` link straight to the artifact, full-screen and already signed in. A one-step shortcut turns that into a Home Screen icon.
+
+1. Install the Claude app and sign in.
+2. Copy your MARVIS link (it starts with `https://claude.ai/artifact/`).
+3. Open the **Shortcuts** app and tap **+**. Add the **Open URLs** action and paste your link where it says URL.
+4. Tap the name at the top, rename it MARVIS, then tap **Add to Home Screen**, then **Add**.
+5. Tap the new icon. MARVIS opens in the Claude app. Run through setup there: allow the microphone if you want to talk to it, and allow Gmail and scheduled tasks when the Texts step asks.
+
+Don't use Safari's own Add to Home Screen. Safari opens Claude's web page, which shows an empty MARVIS chat with the app tucked into a side panel, not the app itself.
+
+**Sound on phones:** Claude's phone app starts every visit with sound off and shows its own speaker button at the top of MARVIS. Tap it once to hear the briefing and voice previews. MARVIS tells you when sound is off.
 
 **Android (Chrome)**
 
 1. Open your MARVIS link in Chrome and sign in to Claude if asked.
 2. Tap the **⋮** menu, then **Add to Home screen** (on some phones it says **Install app**), and confirm.
-3. Open MARVIS from the new icon.
-
-The icon shows Claude's logo rather than the orb, because the link is a claude.ai page. Your profile, lists and journal live in your Claude account, so the Home Screen app, the Claude app and a computer all show the same MARVIS.
-
-Friends need the link shared with them first. Each person who opens it gets their own private setup.
+3. Open MARVIS from the new icon. If you land on an empty MARVIS chat instead, tap the button at the top right to open the app.
 
 The app shows these steps too: as the last setup step when you set it up on a phone, and any time under Settings, On your phone.
+
+Your profile, lists and journal live in your Claude account, so your phone and a computer show the same MARVIS.
+
+Friends need the link shared with them first. Each person who opens it gets their own private setup.
 
 ## Texts when the app is closed
 

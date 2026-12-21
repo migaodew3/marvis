@@ -92,6 +92,30 @@ html[data-skin=daylight] .floor{background:radial-gradient(closest-side,rgba(10,
 @keyframes drift{50%{transform:translate(8%,-6%) scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.orb span,.orb canvas{animation:none!important}}
 .status{margin-top:10px;font-size:15px;color:var(--dim);text-align:center;min-height:23px}
+.sndslot{display:none;width:44px;height:44px;flex:none}
+html.snd .sndslot{display:block}
+.orbwrap{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end}
+.orbwrap .orb{grid-column:2}
+.orbctl{display:grid;justify-items:center;gap:6px;border:0;background:none;padding:0;color:var(--acc2);font:600 12px Oxanium,sans-serif;letter-spacing:.04em;min-width:48px}
+.orbctl:first-child{justify-self:start}.orbctl:last-child{justify-self:end}
+.orbctl .oc{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--acc2) 28%,transparent);background:radial-gradient(circle at 50% 35%,var(--card2),transparent 75%);box-shadow:0 0 22px -8px var(--acc);transition:transform .2s}
+.orbctl .oc::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--acc2) 30%,transparent);animation:spin 30s linear infinite;pointer-events:none}
+.orbctl:active .oc{transform:scale(.92)}
+.orbctl small{color:var(--dim);font:inherit}
+.orbctl .dot{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0,var(--acc2) 18%,var(--acc) 52%,var(--deep));box-shadow:0 0 12px -2px var(--acc)}
+.orbctl svg{width:20px;height:20px}
+html[data-skin=daylight] .orbctl{color:var(--acc)}
+.vlist{display:grid;gap:8px;margin:12px 0 14px}
+.vlist button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-height:52px;padding:0 16px 0 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);text-align:left;font-weight:600}
+.vlist .vw{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--acc2);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.vlist .vw svg{width:16px;height:16px}
+.vlist .ck{width:20px;height:20px;color:var(--acc2);opacity:0}
+.vlist button[aria-pressed=true]{border-color:color-mix(in srgb,var(--acc2) 55%,transparent);background:color-mix(in srgb,var(--acc) 18%,var(--card));box-shadow:0 0 24px -12px var(--acc)}
+.vlist button[aria-pressed=true] .ck{opacity:1}
+html[data-skin=daylight] :is(.vlist .vw,.vlist .ck){color:var(--acc)}
+.vsnote{margin:0 0 12px;font-size:13.5px;color:var(--dim)}
+#vsNote{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}
+.vsnote .link{min-height:32px;padding:0}
 .caption{margin-top:10px;width:100%;font-size:16.5px;line-height:1.55;white-space:pre-wrap;text-align:left;max-height:40vh;overflow:auto;padding:14px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
 .pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
 
@@ -330,10 +354,15 @@ a.link{text-decoration:none;display:inline-flex;align-items:center}
   <section id="v-today">
     <header class="top">
       <h1 class="brand"><span class="ainame">MARVIS</span><small id="dateLine">Today</small></h1>
+      <span class="sndslot" id="snd-today" aria-hidden="true"></span>
       <button class="cog" type="button" aria-label="Settings"><span class="w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="8.6" stroke-width="3" stroke-dasharray="3.2 3.555"/><circle cx="12" cy="12" r="6.3" stroke-width="2.2"/><circle cx="12" cy="12" r="2.3" stroke-width="2"/></svg></span></button>
     </header>
     <div class="stage">
-      <button class="orb" id="orb" type="button" data-s="idle" aria-label="Briefing"><svg class="hud" viewBox="0 0 200 200" aria-hidden="true"><circle class="h1" cx="100" cy="100" r="98"/><circle class="h2" cx="100" cy="100" r="91"/><circle class="h3" cx="100" cy="100" r="85"/></svg><span class="floor"></span><span class="fl"><span class="halo"></span><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="core"></span><span class="band"></span><span class="shine"></span><span class="swirl"></span></span></button>
+      <div class="orbwrap">
+        <button class="orbctl" id="hColor" type="button" aria-label="Change color"><span class="oc"><i class="dot"></i></span><small aria-hidden="true">Color</small></button>
+        <button class="orb" id="orb" type="button" data-s="idle" aria-label="Briefing"><svg class="hud" viewBox="0 0 200 200" aria-hidden="true"><circle class="h1" cx="100" cy="100" r="98"/><circle class="h2" cx="100" cy="100" r="91"/><circle class="h3" cx="100" cy="100" r="85"/></svg><span class="floor"></span><span class="fl"><span class="halo"></span><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="core"></span><span class="band"></span><span class="shine"></span><span class="swirl"></span></span></button>
+        <button class="orbctl" id="hVoice" type="button" aria-label="Change voice"><span class="oc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></span><small aria-hidden="true">Voice</small></button>
+      </div>
       <div class="status" id="status" aria-live="polite">Tap the orb for your briefing</div>
       <div class="brief" id="caption" hidden><p id="capText"></p><button class="x" id="capX" type="button" aria-label="Close the briefing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     </div>
@@ -348,13 +377,13 @@ a.link{text-decoration:none;display:inline-flex;align-items:center}
 
   <!-- JOURNAL -->
   <section id="v-journal" hidden>
-    <header class="top"><h1 class="brand">Journal<small>Tap the date, or Journal again, to pick a day</small></h1><button class="cog" type="button" aria-label="Settings"><span class="w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="8.6" stroke-width="3" stroke-dasharray="3.2 3.555"/><circle cx="12" cy="12" r="6.3" stroke-width="2.2"/><circle cx="12" cy="12" r="2.3" stroke-width="2"/></svg></span></button></header>
+    <header class="top"><h1 class="brand">Journal<small>Tap the date, or Journal again, to pick a day</small></h1><span class="sndslot" id="snd-journal" aria-hidden="true"></span><button class="cog" type="button" aria-label="Settings"><span class="w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="8.6" stroke-width="3" stroke-dasharray="3.2 3.555"/><circle cx="12" cy="12" r="6.3" stroke-width="2.2"/><circle cx="12" cy="12" r="2.3" stroke-width="2"/></svg></span></button></header>
     <div class="bookwrap" id="bookwrap"><article class="page" id="jpage"></article></div>
   </section>
 
   <!-- SETTINGS -->
   <section id="v-you" hidden>
-    <header class="top"><button class="ib" id="youBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Settings<small>What <span class="ainame">MARVIS</span> knows, and how it looks and sounds</small></h1></header>
+    <header class="top"><button class="ib" id="youBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Settings<small>What <span class="ainame">MARVIS</span> knows, and how it looks and sounds</small></h1><span class="sndslot" id="snd-you" aria-hidden="true"></span></header>
     <div id="youStats" class="grid2" style="margin-top:12px"></div>
     <div class="sec"><h2>Your answers</h2><button class="link" id="editAns" type="button">Edit</button></div>
     <dl class="card kv" id="youKV"></dl>
@@ -409,6 +438,7 @@ a.link{text-decoration:none;display:inline-flex;align-items:center}
   <div class="obtop">
     <button class="ib" id="obBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="prog"><i id="obProg"></i></div>
+    <span class="sndslot" id="obSnd" aria-hidden="true"></span>
   </div>
   <div class="obhero">
     <button class="orb hero" id="obOrb" type="button" data-s="idle" aria-label="Change the orb's color"><span class="floor"></span><span class="fl"><span class="halo"></span><span class="core"></span><span class="band"></span><span class="shine"></span></span></button>
@@ -429,6 +459,17 @@ a.link{text-decoration:none;display:inline-flex;align-items:center}
     <div class="swatches" id="swatches" style="margin-top:16px"></div>
     <p class="rgb" id="csRGB"></p>
     <div class="obnav" style="padding-top:0"><button class="btn" id="csReset" type="button">Reset</button><button class="btn pri wide" id="csDone" type="button">Done</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="voiceSheet" hidden role="dialog" aria-modal="true" aria-labelledby="vsTitle">
+  <div class="panel">
+    <div class="hd"><h3 id="vsTitle">Pick a voice</h3></div>
+    <p class="vsnote" style="margin-top:4px">Tap one to hear it.</p>
+    <div class="vlist" id="vsList"></div>
+    <div class="f" style="margin:0 0 14px"><span>Speaking speed</span><div class="chips" id="vsRate"></div></div>
+    <p class="vsnote" id="vsNote" hidden></p>
+    <div class="obnav" style="padding-top:0"><button class="btn pri wide" id="vsDone" type="button">Done</button></div>
   </div>
 </div>
 
@@ -470,7 +511,10 @@ const MODES=[["dark","Dark"],["light","Light"]];
 const modeOf=(skin)=>skin==="daylight"?"light":"dark";
 const skinFor=(mode,skin)=>mode==="light"?"daylight":(skin&&skin!=="daylight"?skin:"midnight");
 const VOICES=[["","Default"],["buttery","Buttery"],["airy","Airy"],["glassy","Glassy"],["rounded","Rounded"]];
+const voiceName=(k)=>(VOICES.find(v=>v[0]===(k||""))||VOICES[0])[1];
 const RATES=[[0.9,"Slower"],[1,"Normal"],[1.15,"Faster"]];
+const SND={ok:false,drawn:false,on:false,slot:null,tone:""};
+const SOUND_OFF="Sound is off. Tap the speaker button at the top to hear me.";
 const PUSH={"Gentle":"Encouraging and patient, but still honest. You never pretend a weak day was a good one.","Firm":"Stern but warm. You hold the line on what they said they would do, call excuses what they are, and never shame them.","Drill sergeant":"Blunt and demanding. Short sentences, no excuses accepted, high standards, but never cruel or insulting."};
 const SLOTS=["morning","afternoon","night"];
 const SLOT_LABEL={morning:"Morning list",afternoon:"Afternoon list",night:"Night list",more:"Next three"};
@@ -513,7 +557,7 @@ function applyLook(){
     document.documentElement.dataset.skin=skin; LS.set("skin",skin); LS.set("color",color);
     mvApplyColor(color,skin==="daylight"); orbTheme();
   }
-  $$(".ainame").forEach(n=>n.textContent=AI()); $("#say").placeholder=`Talk or type to ${AI()}`; $("#orb").setAttribute("aria-label",`${AI()} briefing`);
+  $$(".ainame").forEach(n=>n.textContent=AI()); $("#say").placeholder=`Talk or type to ${AI()}`; $("#orb").setAttribute("aria-label",`${AI()} briefing`); $("#hVoice").setAttribute("aria-label",`Change voice. Now ${voiceName(P().voice)}`); placeSound();
 }
 
 /* ---------- time ---------- */
@@ -571,11 +615,11 @@ function stopSpeaking(){ try{ S.tts?.stop(); }catch(e){} if(S.orb==="speaking") 
 async function speak(text){
   if(!S.tts||!S.voiceOn||!text) return;
   try{ await S.tts.speak(String(text).slice(0,2000),voiceOpts()); }
-  catch(e){ if(e?.code==="not_granted") toast("Spoken replies are off for this page."); }
+  catch(e){ ttsTrouble(e); }
 }
 function speaker(){ // speaks a streaming answer sentence by sentence, so the voice starts right away
   let done=0;
-  const push=(t)=>{ t=t.trim(); if(!t||!S.tts||!S.voiceOn) return; S.tts.add([{text:t.slice(0,2000),...voiceOpts()}]).catch(()=>{}); };
+  const push=(t)=>{ t=t.trim(); if(!t||!S.tts||!S.voiceOn) return; S.tts.add([{text:t.slice(0,2000),...voiceOpts()}]).catch(e=>{ if(e?.code==="stopped"&&soundOff()) soundHint(); }); };
   return {feed(text,final){ if(text.length<done) done=0; const rest=text.slice(done); let cut=-1;
     if(final) cut=rest.length; else { const re=/[.!?](?=\s)/g; let m; while((m=re.exec(rest))) cut=m.index+1; if(cut>=0&&cut<60) cut=-1; }
     if(cut>0){ push(rest.slice(0,cut)); done+=cut; } }};
@@ -1045,8 +1089,8 @@ $("#obBody").addEventListener("click",(e)=>{
   else if(b.dataset.units){ a.units=b.dataset.units; renderOb(); }
   else if(b.dataset.mode){ a.skin=skinFor(b.dataset.mode,a.skin); applyLook(); renderOb(); }
   else if(b.dataset.color){ openColor(b); return; }
-  else if(b.dataset.voice!==undefined){ a.voice=b.dataset.voice; renderOb(); }
-  else if(b.id==="hear"){ if(!S.tts){ toast("Voice isn't available in this view."); return; } const o=a.voice?{voice:a.voice}:{}; S.tts.speak(`Hey ${a.name||"there"}. I'm ${a.aiName||"MARVIS"}. Let's get to work.`,o).catch(()=>{}); }
+  else if(b.dataset.voice!==undefined){ a.voice=b.dataset.voice; renderOb(); hearVoice(`Hey ${a.name||"there"}. I'm ${a.aiName||"MARVIS"}.`,{voice:a.voice}); }
+  else if(b.id==="hear"){ hearVoice(`Hey ${a.name||"there"}. I'm ${a.aiName||"MARVIS"}. Let's get to work.`,{voice:a.voice}); }
   else if(b.id==="planAgain"){ delete a.healthPlan; writePlan(); }
   LS.set("ob",S.ob); window.claude?.hot?.snapshot?.(snap);
 });
@@ -1132,7 +1176,7 @@ async function txTest(){
   setTx("test","busy","Sending…");
   const name=plain(S.ob.a.name||P().name)||"there", ai=plain(AI())||"MARVIS";
   try{
-    const r=await m.callTool(GMAIL,"send_message",{to:[to],subject:`Hey ${name}`,htmlBody:`This is ${ai}. Your lists will show up here.`},{cache:false});
+    const r=await m.callTool(GMAIL,"send_message",{to:[to],subject:`Hey ${name}`,htmlBody:`This is ${ai}. Your lists will show up here, three times a day, like this:<br>• The first thing to get done, written out in full<br>• The second one, with its time or deadline if it has one<br>• The third one, and never more than three at a time`},{cache:false});
     t.tested=iso(); if(!t.connected) t.connected=t.tested; txSave();
     setTx("test","ok",t.to==="email"?"Sent. Check that inbox.":"Sent. It should reach your phone in a minute or two. If it doesn't, your carrier may have turned off texts by email: pick An email address instead.");
     if(TX.conn?.c!=="ok") setTx("conn","ok","Gmail is connected.");
@@ -1191,23 +1235,21 @@ SAVING. Write the whole doc to data/users/U/lists/days/TODAY as a full set (not 
 
 STEP 5. SEND IT. Find the Gmail connector's send_message tool with ToolSearch (query "gmail send_message") and use it. Send one email to ${to} (${toEmail?"the user's own email address":"the user's email-to-text address, so it arrives as a text"}; they set this up in the app and asked for these messages). Set it up exactly like this, because anything else shows up as junk${toEmail?"":" on a phone"}:
 - Put the text in htmlBody and leave body out entirely. (When body is used, Gmail adds a second copy wrapped in HTML code${toEmail?"":", and the phone shows both"}.)
-- The text is plain words only: no HTML tags. Because it goes in htmlBody, never use apostrophes, quotation marks, &, < or >, since they arrive as codes like &#39;. Write "Here is", "do not", "and" instead.
-- subject is a short opener${toEmail?"":", which the phone shows at the top between slashes"}. Write a fresh one every time, under 35 characters, ending with NAME, matching TONE:
+- The text is plain words plus one HTML tag, <br>, which ends each line. Plain line breaks are dropped and the lines run together into one paragraph, so put <br> between lines. Because it goes in htmlBody, never use apostrophes, quotation marks or &, and no < or > except in <br>, since they arrive as codes like &#39;. Write "Here is", "do not", "and" instead.
+- subject is a short opener${toEmail?"":", which the phone shows in bold at the top"}. Write a fresh one every time, under 35 characters, ending with NAME, matching TONE:
   - "Drill sergeant": blunt and profane is fine, like "Get the fuck up, NAME" or "No excuses today, NAME".
   - "Firm": direct and no-nonsense, like "Time to work, NAME" or "Lock in, NAME".
   - "Gentle": fun and warm, like "Lets get this bread, NAME" or "Rise and shine, NAME".
   Fit it to the time of day (morning wake-up, afternoon push, evening finish strong). Never reuse one: read slots[*].subject in today and yesterday's day docs and pick something different. Save it as slots[SLOT].subject when you save the doc. No emoji, no &, < or >.
-The htmlBody is exactly this shape, one item per line, and nothing else:
-Here is your to do for now
-* first open to-do
-* second open to-do
-* third open to-do
+The htmlBody is exactly this shape, written as one line with <br> between the items, and nothing else:
+Here is your to do for now<br>• first open to-do<br>• second open to-do<br>• third open to-do
 Rules (keep this exact format, with no extra words):
 - First line: morning and afternoon "Here is your to do for now", night "Here is your to do for tonight".
-- Then one "* " line per open to-do, most important first. Write a short version of each, about 30 characters or fewer, starting with a verb and keeping the key detail (a time or deadline if it has one). The full wording stays in the app.
-- If no to-dos are open (afternoon or night), the first line is "All 3 done today. Next up:" followed by one "* " line with the top backlog item.
-- Night only: after the to-dos, a line "Night routine" and its steps as short "* " lines.
+- Then one "• " item per open to-do (the bullet character •, never * or -), each after a <br>, most important first. Write each one out in full as a plain sentence of 40 to 70 characters, starting with a verb and keeping the key detail (a time, place or deadline if it has one).
+- If no to-dos are open (afternoon or night), the first line is "All 3 done today. Next up:" followed by up to three "• " items with the top backlog items.
+- Night only: after the to-dos, <br>Night routine and then its steps as short "• " items, each after a <br>.
 - Nothing else: no commentary, no reasons, no sign-off, no links, no emoji.
+- LENGTH: the whole text, not counting the <br> tags, must be at least 190 characters. Shorter texts get turned by the phone carrier into a cluttered version with slashes and the words repeated. If it comes up short, write the to-dos out more fully with their real details; never add filler, greetings or sign-offs.
 - Never put health details, weight or BMI in it, since it shows on their lock screen.
 After it sends, file it away: find the Gmail list_labels, create_label and label_message tools with ToolSearch, look for a label named "marvis" with list_labels (create it with create_label if it's missing), and add it to the sent message with label_message, using the message id that send_message returned. If labeling fails, keep going; it does not count as a failure.
 If the send errors, try once more; if it still fails, say "send: failed" in your final message. Don't send any other message. The one exception: if the run fails (not when it stops on purpose), send one PushNotification saying what failed.
@@ -1295,7 +1337,7 @@ async function copyText(text){
 }
 async function copyHomeLink(){
   const os=phoneOS();
-  if(await copyText(APP_LINK)){ toast(os==="ios"?"Link copied. Now paste it into Safari.":os==="android"?"Link copied. Now paste it into Chrome.":"Link copied."); return; }
+  if(await copyText(APP_LINK)){ toast(os==="ios"?"Link copied. Now open the Shortcuts app.":os==="android"?"Link copied. Now paste it into Chrome.":"Link copied."); return; }
   const i=$("#obBody [data-homelink]"); if(i){ i.focus(); i.setSelectionRange(0,i.value.length); }
   toast("Couldn't copy automatically. Press and hold the link to copy it.");
 }
@@ -1305,15 +1347,17 @@ const onPhone=()=>phoneOS()!=="other"||(matchMedia("(pointer: coarse)").matches&
 const standalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches;
 function homeHTML(){
   const os=phoneOS(), copy=`<div class="txrow"><input class="inp" readonly data-homelink aria-label="Your link" value="${esc(APP_LINK)}" style="flex:1;min-width:0;min-height:40px;padding:8px 10px;font-size:13px"><button class="btn sm" type="button" data-home="copy">Copy</button></div>`;
-  const ios=[`Copy my link, then paste it into Safari's address bar. Opening it from the Claude app won't work for this.${copy}`,
-    "Tap the Share button, then <b>Add to Home Screen</b>, then <b>Add</b>.",
-    "Open me from the new icon and sign in to Claude once. The Home Screen version keeps its own sign-in, separate from Safari."];
+  const ios=[`Copy my link.${copy}`,
+    "Open the <b>Shortcuts</b> app and tap <b>+</b>. Add the <b>Open URLs</b> action, then paste my link where it says URL.",
+    "Tap the name at the top, rename it <b>MARVIS</b>, then tap <b>Add to Home Screen</b>, then <b>Add</b>.",
+    "Tap the new icon. I open full-screen in the Claude app, already signed in."];
   const android=[`Copy my link, then open it in Chrome and sign in to Claude if it asks.${copy}`,
     "Tap the <b>⋮</b> menu, then <b>Add to Home screen</b>. On some phones it says <b>Install app</b>.",
-    "Open me from the new icon."];
-  const block=(title,steps)=>`<div class="txb"><b class="txn" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></b><div><h3>${title}</h3><ol class="txol">${steps.map(x=>`<li>${x}</li>`).join("")}</ol></div></div>`;
-  const parts=os==="ios"?[block("iPhone",ios)]:os==="android"?[block("Android",android)]:[block("iPhone",ios),block("Android",android)];
-  return `<div class="tx">${parts.join("")}<p class="txhelp" style="text-align:center">Already opened me from your Home Screen? You're set. Everything you save shows up the same in the Claude app and on a computer.</p></div>`;
+    "Open me from the new icon. If you see an empty MARVIS chat instead of me, tap the button at the top right to open me."];
+  const block=(title,steps,note)=>`<div class="txb"><b class="txn" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></b><div><h3>${title}</h3><ol class="txol">${steps.map(x=>`<li>${x}</li>`).join("")}</ol>${note?`<p class="txhelp" style="margin-bottom:0">${note}</p>`:""}</div></div>`;
+  const iosNote="It needs the Claude app, signed in. Skip Safari's Add to Home Screen: Safari opens Claude's chat page instead of me.";
+  const parts=os==="ios"?[block("iPhone",ios,iosNote)]:os==="android"?[block("Android",android)]:[block("iPhone",ios,iosNote),block("Android",android)];
+  return `<div class="tx">${parts.join("")}<p class="txhelp" style="text-align:center">Already have my icon? You're set. Everything you save shows up the same on your phone and on a computer.</p></div>`;
 }
 function textsHTML(){
   const t=txState(), st=(k)=>TX[k]?`<p class="txs" data-s="${k}" data-c="${TX[k].c}" role="status">${esc(TX[k].msg)}</p>`:`<p class="txs" data-s="${k}" role="status"></p>`;
@@ -1373,7 +1417,7 @@ $("#v-you").addEventListener("click",(e)=>{
   if(!P().onboardedAt) return; const p={...P()};
   if(b.dataset.mode) p.skin=skinFor(b.dataset.mode,p.skin);
   else if(b.id==="setColor"){ openColor(b); return; }
-  else if(b.dataset.voice!==undefined){ p.voice=b.dataset.voice; if(S.tts) S.tts.speak(`This is how I sound now, ${p.name||""}.`,p.voice?{voice:p.voice,rate:p.rate||1}:{rate:p.rate||1}).catch(()=>{}); }
+  else if(b.dataset.voice!==undefined){ p.voice=b.dataset.voice; previewVoice(p); }
   else if(b.dataset.rate) p.rate=+b.dataset.rate;
   else if(b.dataset.push) p.push=b.dataset.push;
   else if(b.id==="editAns"){ openOb(0); return; }
@@ -1438,8 +1482,64 @@ $("#swatches").addEventListener("click",(e)=>{ const b=e.target.closest("button[
 $("#csDone").addEventListener("click",closeColor);
 $("#csReset").addEventListener("click",()=>{ CS.dirty=true; CS.reset=true; closeColor(); });
 $("#colorSheet").addEventListener("click",(e)=>{ if(e.target===e.currentTarget) closeColor(); });
-addEventListener("keydown",(e)=>{ if(e.key==="Escape"){ closeColor(); closeCal(); } });
+addEventListener("keydown",(e)=>{ if(e.key!=="Escape") return; if(["#colorSheet","#calSheet","#voiceSheet"].some(id=>!$(id).hidden)) e.preventDefault(); closeColor(); closeCal(); closeVoice(); });
 $("#obOrb").addEventListener("click",()=>openColor($("#obOrb")));
+$("#hColor").addEventListener("click",()=>openColor($("#hColor")));
+
+/* ---------- sound: where the platform has its own speaker button (phone apps, Safari), sound starts off each time ---------- */
+const soundOff=()=>SND.drawn&&!SND.on;
+let sndHintAt=0; function soundHint(){ if(Date.now()-sndHintAt<8000) return; sndHintAt=Date.now(); toast(SOUND_OFF); }
+function placeSound(){
+  if(!SND.ok||!S.tts?.soundButton) return;
+  const el=!$("#ob").hidden?$("#obSnd"):$("#snd-"+(S.view||"today")), tone=document.documentElement.dataset.skin==="daylight"?"light":"dark";
+  if(!el||(el===SND.slot&&tone===SND.tone)) return; SND.slot=el; SND.tone=tone;
+  S.tts.soundButton(el,{tone}).then(d=>{ if(d===false){ SND.ok=false; SND.drawn=false; document.documentElement.classList.remove("snd"); } else SND.drawn=true; if(!$("#voiceSheet").hidden) drawVoice(); }).catch(()=>{});
+}
+function initSound(t){
+  if(!t?.soundButton) return;
+  SND.ok=true; document.documentElement.classList.add("snd");
+  t.onSound?.(({drawn,on})=>{ SND.drawn=!!drawn; SND.on=!!on; if(!$("#voiceSheet").hidden) drawVoice(); });
+  placeSound();
+}
+function ttsTrouble(e){
+  const c=e?.code;
+  if(c==="stopped"){ if(soundOff()) soundHint(); return; }
+  toast({no_gesture:"Tap it once more to hear it.",busy:"Stop the mic first, then try again.",rate_limited:"Too many tries. Wait a few seconds.",not_granted:"Reading aloud is off for this app. Turn it back on from the artifact's menu, under Permissions.",unavailable:"My voice isn't available right now."}[c]||"The voice didn't load. Try again.");
+}
+let hearSeq=0;
+async function hearVoice(text,o={}){
+  if(!S.tts){ toast("Voice isn't available in this view."); return; }
+  const n=++hearSeq, opts={rate:o.rate||1}; if(o.voice) opts.voice=o.voice;
+  try{ await S.tts.speak(text,opts); }catch(e){ if(n===hearSeq) ttsTrouble(e); }
+}
+
+/* ---------- voice picker (from Today) ---------- */
+const WAVE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>';
+const CHECK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+let vsOpener=null;
+function drawVoice(){
+  const p=P();
+  $("#vsList").innerHTML=VOICES.map(([k,n])=>`<button type="button" data-vv="${k}" aria-pressed="${(p.voice||"")===k}"><span class="vw" aria-hidden="true">${WAVE_SVG}</span><b>${n}</b><span class="ck" aria-hidden="true">${CHECK_SVG}</span></button>`).join("");
+  $("#vsRate").innerHTML=RATES.map(([k,n])=>`<button type="button" data-vr="${k}" aria-pressed="${(p.rate||1)===k}">${n}</button>`).join("");
+  const n=$("#vsNote"); n.hidden=!!S.tts&&S.voiceOn&&!soundOff();
+  n.innerHTML=!S.tts?"Voice isn't available in this view.":soundOff()?esc(SOUND_OFF):`Spoken replies are off.<button class="link" type="button" id="vsOn">Turn them on</button>`;
+}
+function openVoice(opener){ vsOpener=opener; $("#voiceSheet").hidden=false; drawVoice(); setTimeout(()=>$('#vsList button[aria-pressed="true"]')?.focus({preventScroll:true}),60); }
+function closeVoice(){ if($("#voiceSheet").hidden) return; $("#voiceSheet").hidden=true; vsOpener?.focus?.({preventScroll:true}); }
+function previewVoice(p){ hearVoice(`This is how I sound now${p.name?", "+p.name:""}.`,{voice:p.voice,rate:p.rate||1}); }
+$("#hVoice").addEventListener("click",()=>openVoice($("#hVoice")));
+$("#voiceSheet").addEventListener("click",(e)=>{
+  if(e.target===e.currentTarget){ closeVoice(); return; }
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.id==="vsDone"){ closeVoice(); return; }
+  if(b.id==="vsOn"){ S.voiceOn=true; LS.set("voiceOn",true); drawVoice(); toast("Spoken replies on"); return; }
+  if(!P().onboardedAt) return;
+  let p;
+  if(b.dataset.vv!==undefined) p={...P(),voice:b.dataset.vv};
+  else if(b.dataset.vr) p={...P(),rate:+b.dataset.vr};
+  else return;
+  saveProfile(p); drawVoice(); $(b.dataset.vr?`#vsRate [data-vr="${p.rate}"]`:`#vsList [data-vv="${p.voice||""}"]`)?.focus({preventScroll:true}); previewVoice(p);
+});
 
 /* ---------- orb renderer: a lit glass sphere with moving plasma inside ---------- */
 const OT={a:[.3,.62,1],b:[.62,.95,1],d:[.04,.17,.52],light:0};
@@ -1553,6 +1653,7 @@ function route(){
     else renderJournal();
   } else { finishBook(); window.scrollTo(0,0); }
   if(S.view==="you") renderYou();
+  placeSound();
 }
 addEventListener("hashchange",route);
 $(".tabs").addEventListener("click",(e)=>{ const a=e.target.closest("a[data-v]"); if(a&&a.dataset.v==="journal"&&S.view==="journal"){ e.preventDefault(); openCal(); } });
@@ -1578,6 +1679,7 @@ async function boot(hot){
   const got=await Promise.race([Promise.all(["db","user","sample","tts","dictation"].map(use)),timer]);
   const [db,user,sample,tts,dict]=got==="timeout"?[null,null,null,null,null]:got;
   Object.assign(S,{db,user,sample,tts,dict});
+  initSound(tts);
   if(dict) initDictation();
   if(tts) tts.onState?.(({state})=>{ if(state==="speaking") setOrb("speaking"); else if(S.orb==="speaking") setOrb("idle"); });
   if(db&&user){ S.uid=await user.id().catch(()=>null); }
